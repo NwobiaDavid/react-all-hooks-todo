@@ -1,35 +1,76 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [todos, setTodos] = useState([]);
+  const [input, setInput] = useState("");
+
+  const addTodo = () => {
+    if (input.trim() === "") return;
+    setTodos([...todos, { text: input, completed: false }]);
+    setInput("");
+  };
+
+  const toggleTodo = (index) => {
+    setTodos(
+      todos.map((todo, i) =>
+        i === index ? { ...todo, completed: !todo.completed } : todo
+      )
+    );
+  };
+
+  const removeTodo = (index) => {
+    setTodos(todos.filter((_, i) => i !== index));
+  };
 
   return (
-    <>
-      <div className="bg-red-300">
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className="min-h-screen w-screen flex flex-col items-center bg-gray-100 p-6">
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-gray-800">Earth's Todo 🌍</h1>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+
+      <div className="flex gap-2 mb-6">
+        <input
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          placeholder="Enter todo..."
+          className="border rounded-lg px-3 py-2 w-64 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <button
+          onClick={addTodo}
+          className="bg-blue-500 cursor-pointer active:scale-95 duration-100 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+        >
+          Add
         </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+
+      <div className="w-full max-w-md">
+        <ul className="space-y-3">
+          {todos.map((todo, index) => (
+            <li
+              key={index}
+              className="flex justify-between items-center bg-white p-3 rounded-lg shadow"
+            >
+              <span
+                onClick={() => toggleTodo(index)}
+                className={`cursor-pointer ${
+                  todo.completed ? "line-through text-gray-400" : "text-gray-800"
+                }`}
+              >
+                {todo.text}
+              </span>
+              <button
+                onClick={() => removeTodo(index)}
+                className="text-red-500 cursor-pointer active:scale-95 duration-100 hover:text-red-700"
+              >
+                Delete
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
 }
 
-export default App
+export default App;
