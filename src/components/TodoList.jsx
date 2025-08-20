@@ -1,8 +1,9 @@
-import {useContext, useMemo, useCallback } from 'react'
+import {useContext, useMemo, useCallback, useLayoutEffect, useRef } from 'react'
 import { TodoContext } from '../App'
 
 function TodoList() {
   const { todos, dispatch } = useContext(TodoContext);
+  const listRef = useRef(null);
 
   const toggleTodo = useCallback(
     (index) => {
@@ -23,12 +24,18 @@ function TodoList() {
     return todos.filter((todo) => todo.completed).length;
   }, [todos]);
   
+  useLayoutEffect(() => {
+    if (listRef.current) {
+      listRef.current.scrollTop = listRef.current.scrollHeight;
+    }
+  }, [todos]);
+
   return (
    <div className="w-full max-w-md">
       <p className="mb-3 text-gray-600">
         ✅ Completed: {completedCount} / {todos.length}
       </p>
-      <ul className="space-y-3">
+      <ul ref={listRef} className="space-y-3 max-h-64 overflow-y-auto border border-gray-100 rounded-lg p-2 bg-gray-50">
         {todos.map((todo, index) => (
           <li
             key={index}
