@@ -1,7 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function App() {
-  const [todos, setTodos] = useState([]);
+  const [todos, setTodos] = useState(() => {
+    const saved = localStorage.getItem("todos");
+    return saved ? JSON.parse(saved) : [];
+  });
+
   const [input, setInput] = useState("");
 
   const addTodo = () => {
@@ -21,6 +25,11 @@ function App() {
   const removeTodo = (index) => {
     setTodos(todos.filter((_, i) => i !== index));
   };
+
+
+  useEffect(() => {
+    localStorage.setItem("todos", JSON.stringify(todos));
+  }, [todos]);
 
   return (
     <div className="min-h-screen w-screen flex flex-col items-center bg-gray-100 p-6">
