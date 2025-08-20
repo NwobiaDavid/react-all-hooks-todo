@@ -1,16 +1,22 @@
-import {useContext, useMemo } from 'react'
+import {useContext, useMemo, useCallback } from 'react'
 import { TodoContext } from '../App'
 
 function TodoList() {
   const { todos, dispatch } = useContext(TodoContext);
 
-  const toggleTodo = (index) => {
-    dispatch({ type: "TOGGLE", payload: index });
-  };
+  const toggleTodo = useCallback(
+    (index) => {
+      dispatch({ type: "TOGGLE", payload: index });
+    },
+    [dispatch]
+  );
 
-  const removeTodo = (index) => {
-    dispatch({ type: "REMOVE", payload: index });
-  };
+  const removeTodo = useCallback(
+    (index) => {
+      dispatch({ type: "REMOVE", payload: index });
+    },
+    [dispatch]
+  );
 
    const completedCount = useMemo(() => {
     console.log("Calculating completed todos...");

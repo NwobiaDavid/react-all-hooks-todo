@@ -1,16 +1,16 @@
-import {useRef, useContext} from 'react'
+import {useRef, useContext, useCallback } from 'react'
 import { TodoContext } from '../App'
 
 function TodoInput() {
   const { dispatch, input, setInput } = useContext(TodoContext);
   const inputRef = useRef(null);
 
-  const addTodo = () => {
+  const addTodo = useCallback(() => {
     if (input.trim() === "") return;
     dispatch({ type: "ADD", payload: input });
     setInput("");
     inputRef.current.focus();
-  };
+  }, [dispatch, input, setInput]);
 
   return (
     <div className="flex gap-2 mb-6">
