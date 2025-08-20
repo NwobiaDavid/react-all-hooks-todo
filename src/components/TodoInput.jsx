@@ -1,9 +1,20 @@
-import {useRef, useContext, useCallback } from 'react'
+import {useRef, useContext, useCallback, useImperativeHandle, forwardRef } from 'react'
 import { TodoContext } from '../App'
 
-function TodoInput() {
+const TodoInput = forwardRef((props, ref) => {
   const { dispatch, input, setInput } = useContext(TodoContext);
   const inputRef = useRef(null);
+
+  useImperativeHandle(ref, () => ({
+    focusInput: () => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+      }
+    },
+    clearInput: () => {
+      setInput("");
+    }
+  }));
 
   const addTodo = useCallback(() => {
     if (input.trim() === "") return;
@@ -31,6 +42,6 @@ function TodoInput() {
       </button>
     </div>
   );
-}
+});
 
 export default TodoInput

@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState, useEffect, useReducer, createContext } from "react";
+import { useState, useEffect, useReducer, createContext, useRef } from "react";
 import TodoInput from "./components/TodoInput";
 import TodoList from "./components/TodoList";
 
@@ -28,6 +28,7 @@ function initTodos() {
 function App() {
   const [todos, dispatch] = useReducer(todoReducer, [], initTodos);
   const [input, setInput] = useState("");
+  const inputComponentRef = useRef(null);
 
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
@@ -37,7 +38,14 @@ function App() {
     <TodoContext.Provider value={{ todos, dispatch, input, setInput }}>
       <div className="min-h-screen w-screen flex flex-col items-center bg-gray-100 p-6">
         <h1 className="text-3xl font-bold mb-6">Earth's Todo 🌍</h1>
-        <TodoInput />
+        <TodoInput ref={inputComponentRef} />
+         <button
+          onClick={() => inputComponentRef.current.focusInput()}
+          className="mb-4 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600"
+        >
+          Focus Input (Parent Control)
+        </button>
+
         <TodoList />
       </div>
     </TodoContext.Provider>
