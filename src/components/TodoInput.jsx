@@ -2,12 +2,12 @@ import {useRef, useContext} from 'react'
 import { TodoContext } from '../App'
 
 function TodoInput() {
-  const { todos, setTodos, input, setInput } = useContext(TodoContext);
+  const { dispatch, input, setInput } = useContext(TodoContext);
   const inputRef = useRef(null);
 
   const addTodo = () => {
     if (input.trim() === "") return;
-    setTodos([...todos, { text: input, completed: false }]);
+    dispatch({ type: "ADD", payload: input });
     setInput("");
     inputRef.current.focus();
   };

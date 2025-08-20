@@ -1,16 +1,32 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState, useEffect, createContext } from "react";
+import { useState, useEffect, useReducer, createContext } from "react";
 import TodoInput from "./components/TodoInput";
 import TodoList from "./components/TodoList";
 
-
 export const TodoContext = createContext();
 
+function todoReducer(state, action) {
+  switch (action.type) {
+    case "ADD":
+      return [...state, { text: action.payload, completed: false }];
+    case "TOGGLE":
+      return state.map((todo, index) =>
+        index === action.payload ? { ...todo, completed: !todo.completed } : todo
+      );
+    case "REMOVE":
+      return state.filter((_, index) => index !== action.payload);
+    default:
+      return state;
+  }
+}
+
+function initTodos() {
+  const saved = localStorage.getItem("todos");
+  return saved ? JSON.parse(saved) : [];
+}
+
 function App() {
-  const [todos, setTodos] = useState(() => {
-    const saved = localStorage.getItem("todos");
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [todos, dispatch] = useReducer(todoReducer, [], initTodos);
   const [input, setInput] = useState("");
 
   useEffect(() => {
@@ -18,7 +34,7 @@ function App() {
   }, [todos]);
 
   return (
-    <TodoContext.Provider value={{ todos, setTodos, input, setInput }}>
+    <TodoContext.Provider value={{ todos, dispatch, input, setInput }}>
       <div className="min-h-screen w-screen flex flex-col items-center bg-gray-100 p-6">
         <h1 className="text-3xl font-bold mb-6">Earth's Todo 🌍</h1>
         <TodoInput />

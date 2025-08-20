@@ -2,18 +2,14 @@ import {useContext} from 'react'
 import { TodoContext } from '../App'
 
 function TodoList() {
-  const { todos, setTodos } = useContext(TodoContext);
+  const { todos, dispatch } = useContext(TodoContext);
 
   const toggleTodo = (index) => {
-    setTodos(
-      todos.map((todo, i) =>
-        i === index ? { ...todo, completed: !todo.completed } : todo
-      )
-    );
+    dispatch({ type: "TOGGLE", payload: index });
   };
 
   const removeTodo = (index) => {
-    setTodos(todos.filter((_, i) => i !== index));
+    dispatch({ type: "REMOVE", payload: index });
   };
 
   return (
