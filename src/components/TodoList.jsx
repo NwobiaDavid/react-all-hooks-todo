@@ -1,4 +1,4 @@
-import {useContext} from 'react'
+import {useContext, useMemo } from 'react'
 import { TodoContext } from '../App'
 
 function TodoList() {
@@ -12,30 +12,40 @@ function TodoList() {
     dispatch({ type: "REMOVE", payload: index });
   };
 
+   const completedCount = useMemo(() => {
+    console.log("Calculating completed todos...");
+    return todos.filter((todo) => todo.completed).length;
+  }, [todos]);
+  
   return (
-    <ul className="space-y-3 w-full max-w-md">
-      {todos.map((todo, index) => (
-        <li
-          key={index}
-          className="flex justify-between items-center bg-white p-3 rounded-lg shadow"
-        >
-          <span
-            onClick={() => toggleTodo(index)}
-            className={`cursor-pointer ${
-              todo.completed ? "line-through text-gray-400" : "text-gray-800"
-            }`}
+   <div className="w-full max-w-md">
+      <p className="mb-3 text-gray-600">
+        ✅ Completed: {completedCount} / {todos.length}
+      </p>
+      <ul className="space-y-3">
+        {todos.map((todo, index) => (
+          <li
+            key={index}
+            className="flex justify-between items-center bg-white p-3 rounded-lg shadow"
           >
-            {todo.text}
-          </span>
-          <button
-            onClick={() => removeTodo(index)}
-            className="text-red-500 hover:text-red-700"
-          >
-            Delete
-          </button>
-        </li>
-      ))}
-    </ul>
+            <span
+              onClick={() => toggleTodo(index)}
+              className={`cursor-pointer ${
+                todo.completed ? "line-through text-gray-400" : "text-gray-800"
+              }`}
+            >
+              {todo.text}
+            </span>
+            <button
+              onClick={() => removeTodo(index)}
+              className="text-red-500 hover:text-red-700"
+            >
+              Delete
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
