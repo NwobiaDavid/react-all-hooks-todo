@@ -1,7 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
-import { useState, useEffect, useReducer, createContext, useRef } from "react";
+import { useState, useEffect, useReducer, createContext, useRef, useSyncExternalStore } from "react";
 import TodoInput from "./components/TodoInput";
 import TodoList from "./components/TodoList";
+import todoStore from "./stores/todoExternalStore";
 
 export const TodoContext = createContext();
 
@@ -21,8 +22,7 @@ function todoReducer(state, action) {
 }
 
 function initTodos() {
-  const saved = localStorage.getItem("todos");
-  return saved ? JSON.parse(saved) : [];
+  return todoStore.getSnapshot();
 }
 
 function App() {
@@ -30,9 +30,29 @@ function App() {
   const [input, setInput] = useState("");
   const inputComponentRef = useRef(null);
 
-  useEffect(() => {
-    localStorage.setItem("todos", JSON.stringify(todos));
+  const externalTodos = useSyncExternalStore(
+    todoStore.subscribe,
+    todoStore.getSnapshot,
+    todoStore.getSnapshot // server snapshot same as client here
+  );
+
+   useEffect(() => {
+    const same =
+      JSON.stringify(externalTodos) === JSON.stringify(todos);
+    if (!same) {
+      todoStore.set(todos);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [todos]);
+
+  useEffect(() => {
+    const same =
+      JSON.stringify(externalTodos) === JSON.stringify(todos);
+    if (!same) {
+      dispatch({ type: "SET", payload: externalTodos });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalTodos]);
 
   return (
     <TodoContext.Provider value={{ todos, dispatch, input, setInput }}>
@@ -45,6 +65,14 @@ function App() {
         >
           Focus Input (Parent Control)
         </button>
+
+        <div className="w-full max-w-md mb-4 text-sm text-gray-600">
+          {JSON.stringify(externalTodos) === JSON.stringify(todos) ? (
+            <span>Synced (multi-tab)</span>
+          ) : (
+            <span>Syncing…</span>
+          )}
+        </div>
 
         <TodoList />
       </div>
