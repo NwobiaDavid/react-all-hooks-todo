@@ -6,8 +6,30 @@ import {
   useRef,
   useState,
   useDeferredValue,
+  useDebugValue
 } from 'react';
+
 import { TodoContext } from '../App';
+
+function useFilteredTodos(todos, deferredSearch) {
+  const filteredWithIndex = useMemo(() => {
+    const q = (deferredSearch || "").trim().toLowerCase();
+    if (!q) {
+      return todos.map((todo, idx) => ({ todo, idx }));
+    }
+    return todos
+      .map((todo, idx) => ({ todo, idx }))
+      .filter(({ todo }) => todo.text.toLowerCase().includes(q));
+  }, [todos, deferredSearch]);
+
+  // Friendly debug label and formatter for React DevTools
+  useDebugValue(
+    { shown: filteredWithIndex.length, total: todos.length, query: deferredSearch || "" },
+    (val) => `shown: ${val.shown}/${val.total} — "${val.query}"`
+  );
+
+  return filteredWithIndex;
+}
 
 function TodoList() {
   const { todos, dispatch } = useContext(TodoContext);
@@ -31,17 +53,8 @@ function TodoList() {
     [dispatch]
   );
 
-  const filteredWithIndex = useMemo(() => {
-    const q = (deferredSearch || '').trim().toLowerCase();
-    if (!q) {
-      // map to objects so we keep indexes for dispatch
-      return todos.map((todo, idx) => ({ todo, idx }));
-    }
-    return todos
-      .map((todo, idx) => ({ todo, idx }))
-      .filter(({ todo }) => todo.text.toLowerCase().includes(q));
-  }, [todos, deferredSearch]);
-
+  const filteredWithIndex = useFilteredTodos(todos, deferredSearch);
+  
   const shownCount = filteredWithIndex.length;
   const shownCompletedCount = useMemo(
     () => filteredWithIndex.filter(({ todo }) => todo.completed).length,
