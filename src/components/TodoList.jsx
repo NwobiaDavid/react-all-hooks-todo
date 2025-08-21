@@ -1,41 +1,84 @@
-import {useContext, useMemo, useCallback, useLayoutEffect, useRef } from 'react'
-import { TodoContext } from '../App'
+import {
+  useContext,
+  useMemo,
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useDeferredValue,
+} from 'react';
+import { TodoContext } from '../App';
 
 function TodoList() {
   const { todos, dispatch } = useContext(TodoContext);
+
+  const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
+
   const listRef = useRef(null);
 
   const toggleTodo = useCallback(
     (index) => {
-      dispatch({ type: "TOGGLE", payload: index });
+      dispatch({ type: 'TOGGLE', payload: index });
     },
     [dispatch]
   );
 
   const removeTodo = useCallback(
     (index) => {
-      dispatch({ type: "REMOVE", payload: index });
+      dispatch({ type: 'REMOVE', payload: index });
     },
     [dispatch]
   );
 
-   const completedCount = useMemo(() => {
-    console.log("Calculating completed todos...");
-    return todos.filter((todo) => todo.completed).length;
-  }, [todos]);
-  
+  const filteredWithIndex = useMemo(() => {
+    const q = (deferredSearch || '').trim().toLowerCase();
+    if (!q) {
+      // map to objects so we keep indexes for dispatch
+      return todos.map((todo, idx) => ({ todo, idx }));
+    }
+    return todos
+      .map((todo, idx) => ({ todo, idx }))
+      .filter(({ todo }) => todo.text.toLowerCase().includes(q));
+  }, [todos, deferredSearch]);
+
+  const shownCount = filteredWithIndex.length;
+  const shownCompletedCount = useMemo(
+    () => filteredWithIndex.filter(({ todo }) => todo.completed).length,
+    [filteredWithIndex]
+  );
+
   useLayoutEffect(() => {
     if (listRef.current) {
       listRef.current.scrollTop = listRef.current.scrollHeight;
     }
   }, [todos]);
 
+  const isFiltering = deferredSearch !== search;
+
   return (
-   <div className="w-full max-w-md">
+    <div className="w-full max-w-md">
+      <div className="mb-3 flex items-center gap-3">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search todos..."
+          className="border rounded-lg px-3 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        {isFiltering && (
+          <span className="text-sm text-gray-500">Updating results…</span>
+        )}
+      </div>
+
       <p className="mb-3 text-gray-600">
-        ✅ Completed: {completedCount} / {todos.length}
+        ✅ Showing: {shownCompletedCount} completed / {shownCount} shown (Total:{' '}
+        {todos.length})
       </p>
-      <ul ref={listRef} className="space-y-3 max-h-64 overflow-y-auto border border-gray-100 rounded-lg p-2 bg-gray-50">
+      <ul
+        ref={listRef}
+        className="space-y-3 max-h-64 overflow-y-auto border border-gray-100 rounded-lg p-2 bg-gray-50"
+      >
         {todos.map((todo, index) => (
           <li
             key={index}
@@ -44,7 +87,7 @@ function TodoList() {
             <span
               onClick={() => toggleTodo(index)}
               className={`cursor-pointer ${
-                todo.completed ? "line-through text-gray-400" : "text-gray-800"
+                todo.completed ? 'line-through text-gray-400' : 'text-gray-800'
               }`}
             >
               {todo.text}
@@ -62,4 +105,4 @@ function TodoList() {
   );
 }
 
-export default TodoList
+export default TodoList;
