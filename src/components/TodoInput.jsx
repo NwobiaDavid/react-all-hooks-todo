@@ -1,10 +1,11 @@
-import {useRef, useContext, useCallback, useImperativeHandle, forwardRef, useId } from 'react'
+import {useRef, useContext, useCallback, useImperativeHandle, forwardRef, useId, useTransition } from 'react'
 import { TodoContext } from '../App'
 
 const TodoInput = forwardRef((props, ref) => {
   const { dispatch, input, setInput } = useContext(TodoContext);
   const inputRef = useRef(null);
   const inputId = useId();
+  const [isPending, startTransition] = useTransition();
 
   useImperativeHandle(ref, () => ({
     focusInput: () => {
@@ -17,12 +18,18 @@ const TodoInput = forwardRef((props, ref) => {
     }
   }));
 
-  const addTodo = useCallback(() => {
-    if (input.trim() === "") return;
-    dispatch({ type: "ADD", payload: input });
+ const addTodo = useCallback(() => {
+    const value = input.trim();
+    if (value === "") return;
+
     setInput("");
-    inputRef.current.focus();
-  }, [dispatch, input, setInput]);
+
+    startTransition(() => {
+      dispatch({ type: "ADD", payload: value });
+    });
+
+    if (inputRef.current) inputRef.current.focus();
+  }, [dispatch, input, setInput, startTransition]);
 
   return (
     <div className="flex flex-col gap-2 mb-6">
@@ -42,9 +49,14 @@ const TodoInput = forwardRef((props, ref) => {
         />
         <button
           onClick={addTodo}
-          className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600"
+          disabled={isPending}
+          className={`px-4 py-2 rounded-lg ${
+            isPending
+              ? "bg-gray-400 text-gray-800 cursor-not-allowed"
+              : "bg-blue-500 text-white hover:bg-blue-600"
+          }`}
         >
-          Add
+          {isPending ? "Adding..." : "Add"}
         </button>
       </div>
     </div>
